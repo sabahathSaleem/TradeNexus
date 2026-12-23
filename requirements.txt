@@ -6,3 +6,7 @@ pydantic
 python-dotenv
 openai
 beautifulsoup4
+streamlit
+plotly
+pandas
+numpy
