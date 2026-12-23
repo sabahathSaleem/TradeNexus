@@ -1,3 +1,5 @@
+from agent_Hedging.hedging_page import show_option_hedging_page
+from agent_Summary.summary_page import show_summary_trade_page
 import plotly.graph_objects as go
 import sys
 from pathlib import Path
@@ -340,8 +342,8 @@ def main():
         "Market Sentiment": show_sentiment_page,
         "Option Chain": render_option_chain_page,
         "Technical Charts": show_technical_chart_page,
-        "Summary & Trade": show_trade_page,
-        "Option Hedging": show_hedging_page
+        "Summary & Trade": show_summary_trade_page,
+        "Option Hedging": show_option_hedging_page
     }
 
     selected_page = st.sidebar.radio(
