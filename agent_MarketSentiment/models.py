@@ -5,7 +5,8 @@ from pydantic import (
     BaseModel,
     Field,
     AwareDatetime,
-    ConfigDict
+    ConfigDict, 
+    model_validator
 )
 
 # Define the sentiment categories understood by the Market Sentiment Agent and downstream agents.
@@ -48,6 +49,129 @@ class NewsBatch(BaseModel):
         return len(self.articles)
 
 
+class MarketImpact(str, Enum):
+    """Defines the possible levels of market impact."""
+
+    LOW = "low"
+    MODERATE = "moderate"
+    HIGH = "high"
+    UNKNOWN = "unknown"
+
+
+class MarketDriver(BaseModel):
+    """Represents a financial development that may
+    influence the market, along with its supporting
+    news article references."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True
+    )
+
+    description: str = Field(min_length=1)
+
+    sentiment: Sentiment
+
+    impact: MarketImpact
+
+    # These IDs refer to articles supplied to the LLM,
+    # not IDs invented by the model.
+    evidence_ids: list[str] = Field(min_length=1)
+
+
+class MarketSentimentResult(BaseModel):
+    """Structured sentiment analysis consumed by
+    TradingNexus and its downstream agents."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True
+    )
+
+    instrument: str = Field(min_length=1)
+
+    sentiment: Sentiment
+
+    sentiment_score: float = Field(
+        ge=-1.0,
+        le=1.0
+    )
+
+    confidence: float = Field(
+        ge=0.0,
+        le=1.0
+    )
+
+    impact: MarketImpact
+
+    summary: str = Field(min_length=1)
+
+    affected_sectors: list[str]
+
+    key_market_drivers: list[MarketDriver]
+
+    risks: list[str]
+
+    articles_analyzed: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def validate_sentiment_consistency(self):
+        """Check relationships between fields that
+        cannot be validated independently."""
+
+        if (
+            self.sentiment == Sentiment.BULLISH
+            and self.sentiment_score <= 0.2
+        ):
+            raise ValueError(
+                "Bullish sentiment requires a score above 0.2."
+            )
+
+        if (
+            self.sentiment == Sentiment.BEARISH
+            and self.sentiment_score >= -0.2
+        ):
+            raise ValueError(
+                "Bearish sentiment requires a score below -0.2."
+            )
+
+        if (
+            self.sentiment == Sentiment.NEUTRAL
+            and abs(self.sentiment_score) > 0.2
+        ):
+            raise ValueError(
+                "Neutral sentiment requires a score "
+                "between -0.2 and 0.2."
+            )
+
+        if self.sentiment == Sentiment.UNKNOWN:
+
+            if (
+                self.sentiment_score != 0
+                or self.confidence != 0
+                or self.impact != MarketImpact.UNKNOWN
+            ):
+                raise ValueError(
+                    "Unknown sentiment requires zero score, "
+                    "zero confidence and unknown impact."
+                )
+
+        else:
+
+            if not self.key_market_drivers:
+                raise ValueError(
+                    "Known sentiment requires supporting evidence."
+                )
+
+            if self.articles_analyzed == 0:
+                raise ValueError(
+                    "Known sentiment requires analyzed articles."
+                )
+
+        return self
+
+
+#########
 if __name__ == "__main__":
 
     from datetime import timezone

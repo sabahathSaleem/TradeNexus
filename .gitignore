@@ -19,3 +19,10 @@ __pycache__/
 # Testing and logs
 .pytest_cache/
 *.log
+
+# Generated RAG data
+knowledge_base/processed/
+knowledge_base/vector_store/
+
+# Private or licensed trading reference documents
+knowledge_base/documents/

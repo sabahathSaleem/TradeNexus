@@ -11,25 +11,25 @@ from openai import (
     APIError
 )
 
-'''from config import (
+from config import (
       GROQ_API_KEY,
       GROQ_BASE_URL,
       GROQ_MODEL,
       GROQ_TIMEOUT_SECONDS,
       GROQ_MAX_RETRIES,
       GROQ_MAX_OUTPUT_TOKENS
-)'''
+)
 
  # Load root .env regardless of where the script or uvicorn is launched from.
 #ENV_PATH = Path(__file__).resolve().parents[1] / ".env"
-load_dotenv(override=True)
+'''load_dotenv(override=True)
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GROQ_BASE_URL = os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 GROQ_TIMEOUT_SECONDS = float(os.getenv("GROQ_TIMEOUT_SECONDS", "30"))
 GROQ_MAX_RETRIES = int(os.getenv("GROQ_MAX_RETRIES", "2"))
-GROQ_MAX_OUTPUT_TOKENS = int(os.getenv("GROQ_MAX_OUTPUT_TOKENS", "1000"))
+GROQ_MAX_OUTPUT_TOKENS = int(os.getenv("GROQ_MAX_OUTPUT_TOKENS", "1000"))'''
 
 
 class LLMClientError(Exception):

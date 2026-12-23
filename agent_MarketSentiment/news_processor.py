@@ -5,7 +5,7 @@ from bs4 import BeautifulSoup
 from datetime import datetime, timezone, timedelta
 from config import NEWS_MAX_AGE_HOURS
 
-#Keep articles published within the allowed time window, without changing the original dictionaries.
+# Convert the RSS publication timestamp into a timezone-aware UTC datetime. Return None when the publisher has not supplied a parsed timestamp.
 def normalize_date(article):
     parsed_date = article.get("published_parsed")
     if parsed_date is None:
